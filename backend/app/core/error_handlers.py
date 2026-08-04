@@ -2,12 +2,26 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from app.services.exceptions import (
+    ChallengeInstanceNotFoundError,
+    ChallengeNotFoundError,
+    ChestAlreadyReservedError,
+    ChestAlreadyResolvedError,
+    ChestNotFoundError,
+    ChestNotReservedError,
+    ChestOwnershipError,
+    EmptyChallengePoolError,
     GameNotFoundError,
+    GameNotReadyForChallengesError,
     InvalidAdminPinError,
+    InvalidChallengeFormatsError,
+    InvalidChallengeInstanceStateError,
+    InvalidChestTypeError,
     InvalidInviteCodeError,
+    InvalidResultPayloadError,
     InvalidTeamMembersError,
     MembershipNotFoundError,
     RoomNotFoundError,
+    UnauthorizedResultActionError,
 )
 
 _STATUS_BY_EXCEPTION = {
@@ -17,6 +31,20 @@ _STATUS_BY_EXCEPTION = {
     GameNotFoundError: status.HTTP_404_NOT_FOUND,
     InvalidAdminPinError: status.HTTP_401_UNAUTHORIZED,
     InvalidTeamMembersError: status.HTTP_422_UNPROCESSABLE_ENTITY,
+    ChallengeNotFoundError: status.HTTP_404_NOT_FOUND,
+    InvalidChallengeFormatsError: status.HTTP_422_UNPROCESSABLE_ENTITY,
+    EmptyChallengePoolError: status.HTTP_409_CONFLICT,
+    ChestNotFoundError: status.HTTP_404_NOT_FOUND,
+    InvalidChestTypeError: status.HTTP_422_UNPROCESSABLE_ENTITY,
+    ChestOwnershipError: status.HTTP_403_FORBIDDEN,
+    ChestAlreadyResolvedError: status.HTTP_409_CONFLICT,
+    ChestNotReservedError: status.HTTP_409_CONFLICT,
+    ChestAlreadyReservedError: status.HTTP_409_CONFLICT,
+    GameNotReadyForChallengesError: status.HTTP_409_CONFLICT,
+    ChallengeInstanceNotFoundError: status.HTTP_404_NOT_FOUND,
+    InvalidChallengeInstanceStateError: status.HTTP_409_CONFLICT,
+    InvalidResultPayloadError: status.HTTP_422_UNPROCESSABLE_ENTITY,
+    UnauthorizedResultActionError: status.HTTP_403_FORBIDDEN,
 }
 
 

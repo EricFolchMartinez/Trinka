@@ -8,7 +8,7 @@ from slowapi.errors import RateLimitExceeded
 from app.core.config import get_settings
 from app.core.error_handlers import register_exception_handlers
 from app.core.rate_limit import limiter
-from app.routers import games, rooms
+from app.routers import challenge_instances, challenges, chests, games, rooms
 
 settings = get_settings()
 
@@ -30,6 +30,9 @@ app.add_middleware(
 
 app.include_router(rooms.router)
 app.include_router(games.router)
+app.include_router(challenges.router)
+app.include_router(chests.router)
+app.include_router(challenge_instances.router)
 
 
 @app.get("/health", tags=["meta"])

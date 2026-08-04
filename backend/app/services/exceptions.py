@@ -24,3 +24,59 @@ class GameNotFoundError(DomainError):
 
 class InvalidTeamMembersError(DomainError):
     pass
+
+
+class ChallengeNotFoundError(DomainError):
+    pass
+
+
+class InvalidChallengeFormatsError(DomainError):
+    pass
+
+
+class EmptyChallengePoolError(DomainError):
+    pass
+
+
+class ChestNotFoundError(DomainError):
+    pass
+
+
+class InvalidChestTypeError(DomainError):
+    pass
+
+
+class ChestOwnershipError(DomainError):
+    pass
+
+
+class ChestAlreadyResolvedError(DomainError):
+    pass
+
+
+class ChestNotReservedError(DomainError):
+    pass
+
+
+class ChestAlreadyReservedError(DomainError):
+    pass
+
+
+class GameNotReadyForChallengesError(DomainError):
+    pass
+
+
+class ChallengeInstanceNotFoundError(DomainError):
+    pass
+
+
+class InvalidChallengeInstanceStateError(DomainError):
+    pass
+
+
+class InvalidResultPayloadError(DomainError):
+    pass
+
+
+class UnauthorizedResultActionError(DomainError):
+    pass

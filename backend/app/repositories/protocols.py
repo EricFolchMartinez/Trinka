@@ -1,8 +1,13 @@
 import uuid
+from datetime import date
 from typing import Protocol
 
+from app.models.challenge import Challenge, ChallengeEnabledFormat, Rarity
+from app.models.challenge_instance import ChallengeInstance, ChallengeParticipant
+from app.models.chest import ChestInstance, ChestType
 from app.models.game import Game, Team
 from app.models.room import Room, RoomMembership
+from app.models.score_ledger import ScoreLedger
 
 
 class RoomRepository(Protocol):
@@ -27,3 +32,37 @@ class GameRepository(Protocol):
     async def list_games_for_room(self, room_id: uuid.UUID) -> list[Game]: ...
 
     async def add_team(self, team: Team) -> Team: ...
+
+
+class ChallengeRepository(Protocol):
+    async def add_challenge(self, challenge: Challenge) -> Challenge: ...
+
+    async def add_enabled_format(self, enabled_format: ChallengeEnabledFormat) -> ChallengeEnabledFormat: ...
+
+    async def get_challenge_by_id(self, challenge_id: uuid.UUID) -> Challenge | None: ...
+
+    async def list_challenges_for_room(self, room_id: uuid.UUID) -> list[Challenge]: ...
+
+    async def get_played_challenge_ids_for_game(self, game_id: uuid.UUID) -> set[uuid.UUID]: ...
+
+    async def list_active_challenges_by_rarity(self, room_id: uuid.UUID, rarity: Rarity) -> list[Challenge]: ...
+
+
+class ChestRepository(Protocol):
+    async def add_chest(self, chest: ChestInstance) -> ChestInstance: ...
+
+    async def get_chest_by_id(self, chest_id: uuid.UUID) -> ChestInstance | None: ...
+
+    async def get_chest(
+        self, game_id: uuid.UUID, chest_type: ChestType, chest_date: date, player_id: uuid.UUID | None
+    ) -> ChestInstance | None: ...
+
+
+class ChallengeInstanceRepository(Protocol):
+    async def add_instance(self, instance: ChallengeInstance) -> ChallengeInstance: ...
+
+    async def add_participant(self, participant: ChallengeParticipant) -> ChallengeParticipant: ...
+
+    async def get_instance_by_id(self, instance_id: uuid.UUID) -> ChallengeInstance | None: ...
+
+    async def add_ledger_entry(self, entry: ScoreLedger) -> ScoreLedger: ...
