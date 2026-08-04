@@ -14,12 +14,12 @@ venv/
 htmlcov/
 
 # Flutter / Dart
+# pubspec.lock SÍ se versiona (es una app, no un paquete): builds reproducibles.
 frontend/.dart_tool/
 frontend/.flutter-plugins
 frontend/.flutter-plugins-dependencies
 frontend/.packages
 frontend/build/
-frontend/pubspec.lock
 
 # IDE
 .vscode/
