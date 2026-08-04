@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.challenge_instance import ChallengeInstance, ChallengeParticipant
+from app.models.chest import ChestInstance
 from app.models.score_ledger import ScoreboardType, ScoreLedger
 
 
@@ -29,6 +30,16 @@ class SqlAlchemyChallengeInstanceRepository:
             .options(selectinload(ChallengeInstance.participants))
         )
         return result.scalar_one_or_none()
+
+    async def list_instances_for_game(self, game_id: uuid.UUID) -> list[ChallengeInstance]:
+        result = await self._session.execute(
+            select(ChallengeInstance)
+            .join(ChestInstance, ChestInstance.id == ChallengeInstance.chest_instance_id)
+            .where(ChestInstance.game_id == game_id)
+            .options(selectinload(ChallengeInstance.participants))
+            .order_by(ChallengeInstance.created_at.desc())
+        )
+        return list(result.scalars().all())
 
     async def add_ledger_entry(self, entry: ScoreLedger) -> ScoreLedger:
         self._session.add(entry)

@@ -85,9 +85,12 @@ def get_challenge_instance_service(
     challenge_repo: ChallengeRepoDep,
     chest_repo: ChestRepoDep,
     game_repo: GameRepoDep,
+    room_repo: RoomRepoDep,
     challenge_service: Annotated[ChallengeService, Depends(get_challenge_service)],
 ) -> ChallengeInstanceService:
-    return ChallengeInstanceService(instance_repo, challenge_repo, chest_repo, game_repo, challenge_service)
+    return ChallengeInstanceService(
+        instance_repo, challenge_repo, chest_repo, game_repo, challenge_service, room_repo=room_repo
+    )
 
 
 def get_chest_service(

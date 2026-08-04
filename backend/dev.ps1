@@ -15,6 +15,10 @@ Set-Location $PSScriptRoot
 $venvPython = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
 $python = if (Test-Path $venvPython) { $venvPython } else { 'python' }
 
+# Habilita los endpoints /dev (crear escenarios de prueba con 4 jugadores ya listos).
+# Está desactivado por defecto en el código: solo se enciende aquí, en local.
+$env:ENABLE_DEV_TOOLS = 'true'
+
 Write-Host 'Aplicando migraciones...' -ForegroundColor Cyan
 & $python -m alembic upgrade head
 

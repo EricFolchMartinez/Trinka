@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/session/room_session.dart';
 import '../../../../core/session/session_controller.dart';
+import '../../../../core/widgets/dev_entry_button.dart';
 import '../../../../theme/theme.dart';
 
 class MyRoomsScreen extends ConsumerWidget {
@@ -17,6 +18,7 @@ class MyRoomsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Mis salas'),
         actions: [
+          const DevEntryButton(),
           IconButton(
             icon: const Icon(Icons.group_add_outlined),
             tooltip: 'Unirme a otra sala',

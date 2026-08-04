@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/widgets/dev_entry_button.dart';
 import '../../../../theme/theme.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -40,6 +41,8 @@ class WelcomeScreen extends StatelessWidget {
                 icon: const Icon(Icons.group_add_outlined),
                 label: const Text('Unirme con un código'),
               ),
+              const SizedBox(height: AppSpacing.lg),
+              const Center(child: DevEntryButton()),
             ],
           ),
         ),

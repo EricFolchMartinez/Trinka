@@ -1,7 +1,8 @@
 import random
 import uuid
+from dataclasses import dataclass
 
-from app.models.challenge import ChallengeMode, MatchFormat, POT_BASE_BY_RARITY
+from app.models.challenge import Challenge, ChallengeMode, MatchFormat, POT_BASE_BY_RARITY
 from app.models.challenge_instance import ChallengeInstance, ChallengeInstanceStatus, ChallengeParticipant
 from app.models.chest import ChestInstance
 from app.models.room import RoomMembership
@@ -45,6 +46,30 @@ def _build_uno_vs_uno_result(duel_outcomes: list[str], participants) -> UnoVsUno
     )
 
 
+@dataclass(frozen=True)
+class ParticipantView:
+    player_id: uuid.UUID
+    player_name: str
+    team_id: uuid.UUID
+    team_name: str
+    side: str | None
+
+
+@dataclass(frozen=True)
+class ChallengeInstanceView:
+    """Reto jugado con todo lo que la UI necesita para pintarlo (título del reto, pot en
+    juego y nombres de los participantes), resuelto en una sola petición en vez de
+    obligar al cliente a cruzar tres listados con la conexión del viaje."""
+
+    instance: ChallengeInstance
+    challenge: Challenge
+    pot: int
+    game_id: uuid.UUID
+    participants: list[ParticipantView]
+    proposed_by_name: str | None
+    confirmed_by_name: str | None
+
+
 class ChallengeInstanceService:
     def __init__(
         self,
@@ -53,6 +78,7 @@ class ChallengeInstanceService:
         chest_repo: ChestRepository,
         game_repo: GameRepository,
         challenge_service: ChallengeService,
+        room_repo=None,
         rng: random.Random | None = None,
     ) -> None:
         self._instance_repo = instance_repo
@@ -60,7 +86,48 @@ class ChallengeInstanceService:
         self._chest_repo = chest_repo
         self._game_repo = game_repo
         self._challenge_service = challenge_service
+        self._room_repo = room_repo
         self._rng = rng or random.SystemRandom()
+
+    async def get_instance_view(self, instance_id: uuid.UUID) -> ChallengeInstanceView:
+        instance = await self.get_instance_or_404(instance_id)
+        return await self._build_view(instance)
+
+    async def list_instance_views_for_game(self, game_id: uuid.UUID) -> list[ChallengeInstanceView]:
+        instances = await self._instance_repo.list_instances_for_game(game_id)
+        return [await self._build_view(i) for i in instances]
+
+    async def _build_view(self, instance: ChallengeInstance) -> ChallengeInstanceView:
+        challenge = await self._challenge_repo.get_challenge_by_id(instance.challenge_id)
+        chest = await self._chest_repo.get_chest_by_id(instance.chest_instance_id)
+        game = await self._game_repo.get_game_by_id(chest.game_id)
+
+        team_names = {team.id: team.name for team in game.teams}
+        player_names: dict[uuid.UUID, str] = {}
+        if self._room_repo is not None:
+            for membership in await self._room_repo.list_memberships_for_room(game.room_id):
+                player_names[membership.id] = membership.display_name
+
+        participants = [
+            ParticipantView(
+                player_id=p.player_id,
+                player_name=player_names.get(p.player_id, "Jugador"),
+                team_id=p.team_id,
+                team_name=team_names.get(p.team_id, "Equipo"),
+                side=p.side,
+            )
+            for p in instance.participants
+        ]
+
+        return ChallengeInstanceView(
+            instance=instance,
+            challenge=challenge,
+            pot=POT_BASE_BY_RARITY[challenge.rarity],
+            game_id=game.id,
+            participants=participants,
+            proposed_by_name=player_names.get(instance.proposed_by) if instance.proposed_by else None,
+            confirmed_by_name=player_names.get(instance.confirmed_by) if instance.confirmed_by else None,
+        )
 
     async def get_instance_or_404(self, instance_id: uuid.UUID) -> ChallengeInstance:
         instance = await self._instance_repo.get_instance_by_id(instance_id)

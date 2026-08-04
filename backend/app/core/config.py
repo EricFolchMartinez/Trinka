@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     cors_origins: str = ""
     trust_cloudflare_headers: bool = False
 
+    # Endpoints de /dev, que crean escenarios de prueba y devuelven tokens de jugador
+    # ya emitidos. Por defecto DESACTIVADO: así un despliegue al que se le olvide fijar
+    # ENVIRONMENT nunca puede acabar repartiendo credenciales. Hay que activarlo
+    # explícitamente en local (lo hace `dev.ps1`).
+    enable_dev_tools: bool = False
+
     environment: str = "development"
     log_level: str = "INFO"
 

@@ -74,6 +74,24 @@ local). Para apuntar a otro sitio:
 flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:9000
 ```
 
+## Modo desarrollo (probar sin registrar 4 jugadores)
+
+Probar el juego requiere una sala con 4 jugadores y las dos parejas hechas. Para no
+tener que montar eso a mano cada vez:
+
+1. Arranca el backend con `.\dev.ps1` (activa `ENABLE_DEV_TOOLS`).
+2. En la app (build de depuración), pulsa **"Modo desarrollo"** en la pantalla de inicio
+   o en "Mis salas".
+3. Pulsa **"Crear escenario de prueba"**: crea una sala con 4 jugadores, una partida con
+   las dos parejas y un catálogo de retos de todas las rarezas.
+4. Pulsa cualquiera de los 4 jugadores para entrar como esa persona. Puedes cambiar de
+   identidad las veces que quieras — útil para proponer un resultado con uno y
+   confirmarlo con otro.
+
+Esto no altera el flujo normal de la app: la ruta `/dev` solo se registra en builds de
+depuración, y los endpoints `/dev` del backend están **desactivados por defecto**
+(devuelven tokens de autenticación, así que nunca deben estar accesibles en producción).
+
 ## Tests — Frontend
 
 ```bash
