@@ -36,3 +36,9 @@ class SqlAlchemyRoomRepository:
         room.admin_player_id = membership_id
         await self._session.flush()
         return room
+
+    async def list_memberships_for_room(self, room_id: uuid.UUID) -> list[RoomMembership]:
+        result = await self._session.execute(
+            select(RoomMembership).where(RoomMembership.room_id == room_id).order_by(RoomMembership.created_at)
+        )
+        return list(result.scalars().all())

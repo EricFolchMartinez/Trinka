@@ -15,17 +15,21 @@ from app.repositories.protocols import (
     ChestRepository,
     GameRepository,
     RoomRepository,
+    TiebreakChestRepository,
 )
 from app.repositories.sqlalchemy_challenge_instance_repository import SqlAlchemyChallengeInstanceRepository
 from app.repositories.sqlalchemy_challenge_repository import SqlAlchemyChallengeRepository
 from app.repositories.sqlalchemy_chest_repository import SqlAlchemyChestRepository
 from app.repositories.sqlalchemy_game_repository import SqlAlchemyGameRepository
 from app.repositories.sqlalchemy_room_repository import SqlAlchemyRoomRepository
+from app.repositories.sqlalchemy_tiebreak_chest_repository import SqlAlchemyTiebreakChestRepository
 from app.services.challenge_instance_service import ChallengeInstanceService
 from app.services.challenge_service import ChallengeService
 from app.services.chest_service import ChestService
 from app.services.game_service import GameService
 from app.services.room_service import RoomService
+from app.services.scoreboard_service import ScoreboardService
+from app.services.tiebreak_service import TiebreakService
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 
@@ -52,11 +56,16 @@ def get_challenge_instance_repository(session: DbSession) -> ChallengeInstanceRe
     return SqlAlchemyChallengeInstanceRepository(session)
 
 
+def get_tiebreak_chest_repository(session: DbSession) -> TiebreakChestRepository:
+    return SqlAlchemyTiebreakChestRepository(session)
+
+
 RoomRepoDep = Annotated[RoomRepository, Depends(get_room_repository)]
 GameRepoDep = Annotated[GameRepository, Depends(get_game_repository)]
 ChallengeRepoDep = Annotated[ChallengeRepository, Depends(get_challenge_repository)]
 ChestRepoDep = Annotated[ChestRepository, Depends(get_chest_repository)]
 ChallengeInstanceRepoDep = Annotated[ChallengeInstanceRepository, Depends(get_challenge_instance_repository)]
+TiebreakChestRepoDep = Annotated[TiebreakChestRepository, Depends(get_tiebreak_chest_repository)]
 
 
 def get_room_service(room_repo: RoomRepoDep) -> RoomService:
@@ -89,11 +98,21 @@ def get_chest_service(
     return ChestService(chest_repo, game_repo, challenge_instance_service)
 
 
+def get_scoreboard_service(instance_repo: ChallengeInstanceRepoDep, room_repo: RoomRepoDep) -> ScoreboardService:
+    return ScoreboardService(instance_repo, room_repo)
+
+
+def get_tiebreak_service(chest_repo: TiebreakChestRepoDep, game_repo: GameRepoDep) -> TiebreakService:
+    return TiebreakService(chest_repo, game_repo)
+
+
 RoomServiceDep = Annotated[RoomService, Depends(get_room_service)]
 GameServiceDep = Annotated[GameService, Depends(get_game_service)]
 ChallengeServiceDep = Annotated[ChallengeService, Depends(get_challenge_service)]
 ChallengeInstanceServiceDep = Annotated[ChallengeInstanceService, Depends(get_challenge_instance_service)]
 ChestServiceDep = Annotated[ChestService, Depends(get_chest_service)]
+ScoreboardServiceDep = Annotated[ScoreboardService, Depends(get_scoreboard_service)]
+TiebreakServiceDep = Annotated[TiebreakService, Depends(get_tiebreak_service)]
 
 
 def _decode_or_401(credentials: HTTPAuthorizationCredentials | None) -> dict:

@@ -1,11 +1,11 @@
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.challenge_instance import ChallengeInstance, ChallengeParticipant
-from app.models.score_ledger import ScoreLedger
+from app.models.score_ledger import ScoreboardType, ScoreLedger
 
 
 class SqlAlchemyChallengeInstanceRepository:
@@ -34,3 +34,19 @@ class SqlAlchemyChallengeInstanceRepository:
         self._session.add(entry)
         await self._session.flush()
         return entry
+
+    async def sum_points_by_player(self, game_id: uuid.UUID) -> dict[uuid.UUID, int]:
+        result = await self._session.execute(
+            select(ScoreLedger.player_id, func.sum(ScoreLedger.points))
+            .where(ScoreLedger.game_id == game_id, ScoreLedger.scoreboard == ScoreboardType.INDIVIDUAL)
+            .group_by(ScoreLedger.player_id)
+        )
+        return {player_id: total for player_id, total in result.all()}
+
+    async def sum_points_by_team(self, game_id: uuid.UUID) -> dict[uuid.UUID, int]:
+        result = await self._session.execute(
+            select(ScoreLedger.team_id, func.sum(ScoreLedger.points))
+            .where(ScoreLedger.game_id == game_id, ScoreLedger.scoreboard == ScoreboardType.EQUIPO)
+            .group_by(ScoreLedger.team_id)
+        )
+        return {team_id: total for team_id, total in result.all()}

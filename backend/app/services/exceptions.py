@@ -80,3 +80,11 @@ class InvalidResultPayloadError(DomainError):
 
 class UnauthorizedResultActionError(DomainError):
     pass
+
+
+class TiebreakChestNotFoundError(DomainError):
+    pass
+
+
+class TiebreakChestAlreadyResolvedError(DomainError):
+    pass

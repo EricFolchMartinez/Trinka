@@ -21,6 +21,8 @@ from app.services.exceptions import (
     InvalidTeamMembersError,
     MembershipNotFoundError,
     RoomNotFoundError,
+    TiebreakChestAlreadyResolvedError,
+    TiebreakChestNotFoundError,
     UnauthorizedResultActionError,
 )
 
@@ -45,6 +47,8 @@ _STATUS_BY_EXCEPTION = {
     InvalidChallengeInstanceStateError: status.HTTP_409_CONFLICT,
     InvalidResultPayloadError: status.HTTP_422_UNPROCESSABLE_ENTITY,
     UnauthorizedResultActionError: status.HTTP_403_FORBIDDEN,
+    TiebreakChestNotFoundError: status.HTTP_404_NOT_FOUND,
+    TiebreakChestAlreadyResolvedError: status.HTTP_409_CONFLICT,
 }
 
 

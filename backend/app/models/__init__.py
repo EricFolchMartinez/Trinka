@@ -13,6 +13,7 @@ from app.models.chest import ChestInstance, ChestStatus, ChestType
 from app.models.game import Game, GameStatus, Team
 from app.models.room import Room, RoomMembership
 from app.models.score_ledger import ScoreboardType, ScoreLedger
+from app.models.tiebreak_chest import TiebreakChest, TiebreakChestStatus
 
 __all__ = [
     "Game",
@@ -36,4 +37,6 @@ __all__ = [
     "ChallengeParticipant",
     "ScoreLedger",
     "ScoreboardType",
+    "TiebreakChest",
+    "TiebreakChestStatus",
 ]

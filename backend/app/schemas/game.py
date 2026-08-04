@@ -4,6 +4,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.game import GameStatus
+from app.schemas.scoreboard import ScoreboardEntry
 
 
 class GameCreate(BaseModel):
@@ -33,6 +34,8 @@ class GameOut(BaseModel):
 
 class GameDetailOut(GameOut):
     teams: list[TeamOut] = []
+    individual_scoreboard: list[ScoreboardEntry] = []
+    team_scoreboard: list[ScoreboardEntry] = []
 
 
 class TeamCreate(BaseModel):

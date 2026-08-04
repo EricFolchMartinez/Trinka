@@ -3,7 +3,7 @@ import uuid
 
 from fastapi import APIRouter, HTTPException, status
 
-from app.core.deps import AdminForRoom, AdminTokenRoomId, CurrentMembership, GameServiceDep
+from app.core.deps import AdminForRoom, AdminTokenRoomId, CurrentMembership, GameServiceDep, ScoreboardServiceDep
 from app.schemas.game import GameCreate, GameDetailOut, GameOut, TeamCreate, TeamOut
 
 logger = logging.getLogger("tripchest.games")
@@ -22,12 +22,24 @@ async def create_game(
 
 @router.get("/games/{game_id}", response_model=GameDetailOut)
 async def get_game(
-    game_id: uuid.UUID, game_service: GameServiceDep, membership: CurrentMembership
+    game_id: uuid.UUID,
+    game_service: GameServiceDep,
+    scoreboard_service: ScoreboardServiceDep,
+    membership: CurrentMembership,
 ) -> GameDetailOut:
     game = await game_service.get_game_or_404(game_id)
     if game.room_id != membership.room_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Esta partida no pertenece a tu sala")
-    return GameDetailOut.model_validate(game)
+
+    individual_scoreboard = await scoreboard_service.get_individual_scoreboard(game)
+    team_scoreboard = await scoreboard_service.get_team_scoreboard(game)
+
+    return GameDetailOut(
+        **GameOut.model_validate(game).model_dump(),
+        teams=[TeamOut.model_validate(t) for t in game.teams],
+        individual_scoreboard=individual_scoreboard,
+        team_scoreboard=team_scoreboard,
+    )
 
 
 @router.post("/games/{game_id}/teams", response_model=TeamOut, status_code=201)
