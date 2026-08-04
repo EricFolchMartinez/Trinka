@@ -23,4 +23,9 @@ SessionLocal = async_sessionmaker(bind=engine, expire_on_commit=False, class_=As
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
     async with SessionLocal() as session:
-        yield session
+        try:
+            yield session
+            await session.commit()
+        except Exception:
+            await session.rollback()
+            raise
