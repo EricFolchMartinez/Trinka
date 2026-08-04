@@ -20,12 +20,23 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 register_exception_handlers(app)
 
+_cors_origins = settings.cors_origins_list
+# En desarrollo local, sin CORS_ORIGINS configurado (p. ej. ejecutando uvicorn sin un
+# backend/.env), no bloqueamos con una lista vacía: permitimos cualquier puerto de
+# localhost, que es lo que usan `flutter run -d chrome` y `flutter build web` sirviendo
+# en local. En producción CORS_ORIGINS siempre debe venir explícito en el .env.
+_cors_kwargs = (
+    {"allow_origin_regex": r"http://(localhost|127\.0\.0\.1)(:\d+)?"}
+    if settings.environment == "development" and not _cors_origins
+    else {"allow_origins": _cors_origins}
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    **_cors_kwargs,
 )
 
 app.include_router(rooms.router)

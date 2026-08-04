@@ -49,6 +49,9 @@ class RoomService:
             raise MembershipNotFoundError(f"Jugador {membership_id} no encontrado")
         return membership
 
+    async def list_members(self, room_id) -> list[RoomMembership]:
+        return await self._room_repo.list_memberships_for_room(room_id)
+
     async def authenticate_admin(self, *, room_id, admin_pin: str) -> Room:
         room = await self.get_room_or_404(room_id)
         if not verify_pin(admin_pin, room.admin_pin_hash):

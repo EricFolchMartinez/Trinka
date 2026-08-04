@@ -20,6 +20,16 @@ async def create_game(
     return GameOut.model_validate(game)
 
 
+@router.get("/rooms/{room_id}/games", response_model=list[GameOut])
+async def list_games(
+    room_id: uuid.UUID, game_service: GameServiceDep, membership: CurrentMembership
+) -> list[GameOut]:
+    if membership.room_id != room_id:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Esta sala no es la tuya")
+    games = await game_service.list_games_for_room(room_id)
+    return [GameOut.model_validate(g) for g in games]
+
+
 @router.get("/games/{game_id}", response_model=GameDetailOut)
 async def get_game(
     game_id: uuid.UUID,

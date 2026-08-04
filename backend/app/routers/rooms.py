@@ -1,7 +1,7 @@
 import logging
 import uuid
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request, status
 
 from app.core.deps import CurrentMembership, RoomServiceDep
 from app.core.rate_limit import limiter
@@ -62,6 +62,16 @@ async def get_my_room(membership: CurrentMembership, room_service: RoomServiceDe
         room=RoomOut.model_validate(room),
         my_membership=MembershipOut.model_validate(membership),
     )
+
+
+@router.get("/{room_id}/members", response_model=list[MembershipOut])
+async def list_members(
+    room_id: uuid.UUID, membership: CurrentMembership, room_service: RoomServiceDep
+) -> list[MembershipOut]:
+    if membership.room_id != room_id:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Esta sala no es la tuya")
+    members = await room_service.list_members(room_id)
+    return [MembershipOut.model_validate(m) for m in members]
 
 
 @router.post("/{room_id}/admin/login", response_model=AdminTokenOut)

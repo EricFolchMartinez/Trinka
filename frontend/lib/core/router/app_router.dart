@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/games/presentation/screens/create_game_screen.dart';
+import '../../features/games/presentation/screens/game_detail_screen.dart';
+import '../../features/games/presentation/screens/setup_teams_screen.dart';
 import '../../features/rooms/presentation/screens/create_room_screen.dart';
 import '../../features/rooms/presentation/screens/join_room_screen.dart';
 import '../../features/rooms/presentation/screens/my_rooms_screen.dart';
@@ -34,6 +37,28 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: ':roomId',
             builder: (context, state) => RoomHomeScreen(roomId: state.pathParameters['roomId']!),
+            routes: [
+              GoRoute(
+                path: 'games/create',
+                builder: (context, state) => CreateGameScreen(roomId: state.pathParameters['roomId']!),
+              ),
+              GoRoute(
+                path: 'games/:gameId',
+                builder: (context, state) => GameDetailScreen(
+                  roomId: state.pathParameters['roomId']!,
+                  gameId: state.pathParameters['gameId']!,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'teams',
+                    builder: (context, state) => SetupTeamsScreen(
+                      roomId: state.pathParameters['roomId']!,
+                      gameId: state.pathParameters['gameId']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
